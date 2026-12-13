@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>김창익의 머니토크 — 유튜브 LIVE &amp; 녹화 스튜디오</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    :root {
+      --bg: #F6F7F9;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --text: #111315;
+      --muted: #6B7280;
+      --accent: #FF5500;
+      --accent-soft: #FFF1EA;
+      --live: #E11D48;
+      --ok: #16A34A;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.4px;
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .brand span { color: var(--accent); }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .pill.on-air {
+      background: #FFE4E6;
+      color: var(--live);
+      border-color: #FDA4AF;
+    }
+    .pill.rec-on {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #FDBA74;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9CA3AF;
+    }
+    .pill.on-air .dot {
+      background: var(--live);
+      animation: pulse 1.1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    .studio-grid {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 방송 프리뷰 */
+    .preview-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111315;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #26292E;
+    }
+    #broadcastCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .layout-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+    .btn:hover { background: #F9FAFB; }
+    .btn:active { transform: scale(0.98); }
+    .btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-accent:hover { background: #E64D00; }
+    .btn-live {
+      background: var(--live);
+      color: #fff;
+      border-color: var(--live);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 13px 14px;
+    }
+    .btn-live:hover { background: #BE123C; }
+    .btn-dark {
+      background: #111315;
+      color: #fff;
+      border-color: #111315;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      background: #fff;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    /* 슬라이드 썸네일 바 */
+    .slide-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0 2px;
+    }
+    .slide-thumb {
+      width: 88px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: #F3F4F6;
+    }
+    .slide-thumb.active { border-color: var(--accent); }
+
+    /* 진행자 전용 프롬프터 */
+    .prompter-box {
+      background: #111315;
+      color: #F9FAFB;
+      border-radius: 10px;
+      padding: 14px;
+      height: 150px;
+      overflow-y: auto;
+      font-size: 18px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+
+    .meter-wrap {
+      height: 8px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.08s linear;
+    }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+    .log-box {
+      background: #F9FAFB;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #374151;
+      max-height: 92px;
+      overflow-y: auto;
+      font-family: monospace;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">MONEY TALK</div>
+      <div>김창익의 <span>머니토크</span> LIVE 스튜디오</div>
+    </div>
+    <div class="status-bar">
+      <div id="livePill" class="pill"><span class="dot"></span><span id="liveStatusText">대기중</span></div>
+      <div id="recPill" class="pill"><span id="recStatusText">녹화 꺼짐</span></div>
+      <div class="pill" id="timerPill">00:00:00</div>
+    </div>
+  </header>
+
+  <div class="studio-grid">
+    <!-- 좌측: 방송 송출 화면 & 프롬프터 -->
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <span>📺 실시간 송출 화면 (1280×720 HD · 30fps)</span>
+          <div style="display:flex;gap:6px;">
+            <button id="camBtn" class="btn btn-accent" onclick="toggleCamera()" style="padding:6px 11px;font-size:12px;">🎥 카메라 켜기</button>
+            <button id="micBtn" class="btn" onclick="toggleMute()" style="padding:6px 11px;font-size:12px;">🎙️ 마이크 ON</button>
+            <button id="screenBtn" class="btn" onclick="toggleScreenShare()" style="padding:6px 11px;font-size:12px;">🖥️ 화면공유</button>
+          </div>
+        </div>
+
+        <div class="preview-wrap">
+          <canvas id="broadcastCanvas" width="1280" height="720"></canvas>
+        </div>
+
+        <div class="layout-bar">
+          <button class="btn active" data-layout="pip" onclick="setLayout('pip')">🖼️ 자료 + PIP</button>
+          <button class="btn" data-layout="split" onclick="setLayout('split')">⚖️ 좌우 분할</button>
+          <button class="btn" data-layout="cam" onclick="setLayout('cam')">👤 진행자 단독</button>
+          <button class="btn" data-layout="slide" onclick="setLayout('slide')">📊 자료 전체</button>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700;">
+            <span>🎙️ 마이크 입력 레벨</span>
+            <span id="slideCounter">슬라이드 0 / 0</span>
+          </div>
+          <div class="meter-wrap"><div id="audioMeter" class="meter-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- 자료 슬라이드 / 웹툰 관리 -->
+      <div class="card">
+        <div class="card-title">
+          <span>🖼️ 발표 자료 · 웹툰 · 차트 올리기 (키보드 ← / → 전환)</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" onclick="prevSlide()" style="padding:6px 10px;font-size:12px;">◀ 이전</button>
+            <button class="btn" onclick="nextSlide()" style="padding:6px 10px;font-size:12px;">다음 ▶</button>
+          </div>
+        </div>
+        <input id="slideUpload" type="file" accept="image/*" multiple onchange="handleSlideUpload(event)" />
+        <div id="slideStrip" class="slide-strip"></div>
+        <div class="hint">PPT를 이미지(PNG/JPG)로 저장하거나 방금 만든 3단 웹툰·차트를 여러 장 한꺼번에 올리면 방송 중 클릭이나 방향키로 바로 넘길 수 있습니다.</div>
+      </div>
+
+      <!-- 진행자 전용 프롬프터 (방송 화면에는 안 나감) -->
+      <div class="card">
+        <div class="card-title">
+          <span>📜 진행자 전용 프롬프터 (방송 화면에 노출 안 됨)</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="scrollBtn" class="btn" onclick="togglePrompterScroll()" style="padding:5px 10px;font-size:12px;">▶ 자동 스크롤</button>
+            <button class="btn" onclick="resetPrompter()" style="padding:5px 10px;font-size:12px;">↺ 처음으로</button>
+          </div>
+        </div>
+        <div id="prompterView" class="prompter-box">안녕하세요, 김창익의 머니토크입니다.
+
+오늘 시장을 흔든 세 가지 뉴스—AI 부채 공포, 연준의 금리 인상, 그리고 호르무즈 해협의 이란 전쟁—는 따로 떨어진 사건이 아닙니다.
+
+지정학에서 물가로, 물가에서 금리로, 금리에서 AI 신용 경색으로 이어지는 하나의 인과 사슬을 지금부터 명쾌하게 짚어드리겠습니다.</div>
+        <div class="form-group" style="margin-bottom:0;">
+          <textarea id="prompterEdit" rows="3" oninput="syncPrompter()" placeholder="여기에 방송 대본을 붙여넣으면 위 검은 프롬프터 창에 크게 표시됩니다."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 우측: 유튜브 생방송 송출 / 녹화 / 자막 컨트롤 -->
+    <div>
+      <div class="card" style="border-color:#FDBA74;">
+        <div class="card-title">
+          <span>🔴 유튜브 실시간 생방송 송출</span>
+          <span style="font-size:11px;color:var(--accent);font-weight:800;">RTMP 직결</span>
+        </div>
+
+        <div class="form-group">
+          <label>유튜브 스트림 키 (YouTube Studio → 실시간 스트리밍에서 복사)</label>
+          <div style="display:flex;gap:6px;">
+            <input id="streamKeyInput" type="password" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx" />
+            <button class="btn" onclick="toggleKeyMask()" style="white-space:nowrap;padding:8px 10px;">보기</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>유튜브 RTMP 주소 (기본값 유지)</label>
+          <input id="rtmpUrlInput" type="text" value="rtmp://a.rtmp.youtube.com/live2" />
+        </div>
+
+        <div class="form-group">
+          <label>중계 서버 주소 (자동 설정됨)</label>
+          <input id="wsUrlInput" type="text" />
+        </div>
+
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button id="liveStartBtn" class="btn btn-live" onclick="toggleYoutubeLive()">🔴 유튜브 생방송 시작</button>
+          <button id="recStartBtn" class="btn btn-dark" onclick="toggleLocalRecord()">⏺️ 로컬 녹화 시작</button>
+        </div>
+
+        <div class="hint">
+          • <strong>유튜브 생방송</strong>: 스트림 키 입력 후 누르면 유튜브 스튜디오로 즉시 송출됩니다.<br />
+          • <strong>로컬 녹화</strong>: 생방송과 동시에 녹화하거나, 단독 녹화 후 영상 파일(.webm)로 바로 저장할 수 있습니다.
+        </div>
+
+        <div id="statusLog" class="log-box">[준비] 카메라를 켠 뒤 유튜브 스트림 키를 입력하세요.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📝 실시간 방송 자막 · 속보 티커</span></div>
+
+        <div class="check-row">
+          <span>상단 프로그램 로고 (김창익의 머니토크)</span>
+          <input id="showBrandChk" type="checkbox" checked />
+        </div>
+
+        <div class="check-row">
+          <span>주제 배너 (Lower-Third) 표시</span>
+          <input id="showBannerChk" type="checkbox" checked />
+        </div>
+        <div class="form-group">
+          <input id="bannerTitleInput" type="text" value="2026년 12월 글로벌 시장의 삼각 파도" placeholder="방송 메인 주제" />
+        </div>
+        <div class="form-group">
+          <input id="bannerSubInput" type="text" value="AI 부채 공포 · 케빈 워시 연준 금리 · 호르무즈 해협 이란전" placeholder="부제목 / 요약" />
+        </div>
+
+        <div class="check-row">
+          <span>하단 속보 흐르는 자막 (티커) 표시</span>
+          <input id="showTickerChk" type="checkbox" checked />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <input id="tickerTextInput" type="text" value="속보 | 엔스케일 59조 AI 데이터센터 공사 중단 · 코스피 5,064.32 (-5.36%) · 연준 12월 FOMC 25bp 인상 4.00~4.25% · 호르무즈 원유 통과량 37% 급감" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 숨김 미디어 엘리먼트 -->
+  <video id="camVideo" autoplay playsinline muted style="display:none;"></video>
+  <video id="screenVideo" autoplay playsinline muted style="display:none;"></video>
+
+  <script>
+    const canvas = document.getElementById('broadcastCanvas');
+    const ctx = canvas.getContext('2d');
+    const camVideo = document.getElementById('camVideo');
+    const screenVideo = document.getElementById('screenVideo');
+
+    let camStream = null;
+    let screenStream = null;
+    let audioCtx = null;
+    let audioDest = null;
+    let analyser = null;
+    let isMuted = false;
+    let currentLayout = 'pip';
+
+    let slides = [];
+    let currentSlideIdx = -1;
+    let tickerX = 1280;
+
+    // Live & Record state
+    let ws = null;
+    let liveRecorder = null;
+    let isLive = false;
+    let localRecorder = null;
+    let localChunks = [];
+    let isRecording = false;
+    let timerInterval = null;
+    let liveStartTime = null;
+
+    // Prompter scroll
+    let prompterTimer = null;
+
+    function logMsg(text) {
+      const box = document.getElementById('statusLog');
+      const time = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+      box.innerHTML = `[${time}] ${text}<br/>` + box.innerHTML;
+    }
+
+    // Auto-fill WS URL and saved stream key
+    (function initDefaults() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const defaultWs = location.host ? `${proto}//${location.host}/ws` : 'ws://localhost:3000/ws';
+      document.getElementById('wsUrlInput').value = defaultWs;
+      const savedKey = localStorage.getItem('moneytalk_yt_key');
+      if (savedKey) document.getElementById('streamKeyInput').value = savedKey;
+      document.getElementById('prompterEdit').value = document.getElementById('prompterView').textContent;
+    })();
+
+    function toggleKeyMask() {
+      const el = document.getElementById('streamKeyInput');
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    function setLayout(layout) {
+      currentLayout = layout;
+      document.querySelectorAll('.layout-bar .btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.layout === layout);
+      });
+    }
+
+    async function ensureAudioMixer() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100 });
+        audioDest = audioCtx.createMediaStreamDestination();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+      }
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+    }
+
+    async function toggleCamera() {
+      const btn = document.getElementById('camBtn');
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+        camVideo.srcObject = null;
+        btn.textContent = '🎥 카메라 켜기';
+        logMsg('카메라와 마이크를 껐습니다.');
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+          audio: { echoCancellation: true, noiseSuppression: true }
+        });
+        camVideo.srcObject = camStream;
+        await camVideo.play();
+
+        await ensureAudioMixer();
+        const micSource = audioCtx.createMediaStreamSource(camStream);
+        micSource.connect(analyser);
+        micSource.connect(audioDest);
+
+        btn.textContent = '🎥 카메라 끄기';
+        logMsg('카메라 및 마이크 연결 완료 (HD 720p).');
+      } catch (err) {
+        logMsg('카메라/마이크 권한 오류: ' + err.message);
+        alert('브라우저에서 카메라와 마이크 권한을 허용해 주세요.');
+      }
+    }
+
+    function toggleMute() {
+      if (!camStream) return;
+      isMuted = !isMuted;
+      camStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted));
+      const btn = document.getElementById('micBtn');
+      btn.textContent = isMuted ? '🔇 음소거됨' : '🎙️ 마이크 ON';
+      btn.style.color = isMuted ? '#E11D48' : '';
+    }
+
+    async function toggleScreenShare() {
+      const btn = document.getElementById('screenBtn');
+      if (screenStream) {
+        screenStream.getTracks().forEach((t) => t.stop());
+        screenStream = null;
+        screenVideo.srcObject = null;
+        btn.textContent = '🖥️ 화면공유';
+        logMsg('화면 공유를 종료했습니다.');
+        return;
+      }
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { width: 1280, height: 720, frameRate: 30 },
+          audio: true
+        });
+        screenVideo.srcObject = screenStream;
+        await screenVideo.play();
+        if (screenStream.getAudioTracks().length > 0) {
+          await ensureAudioMixer();
+          const scrAudio = audioCtx.createMediaStreamSource(screenStream);
+          scrAudio.connect(audioDest);
+        }
+        screenStream.getVideoTracks()[0].onended = () => {
+          screenStream = null;
+          screenVideo.srcObject = null;
+          btn.textContent = '🖥️ 화면공유';
+        };
+        btn.textContent = '🖥️ 공유 중지';
+        logMsg('화면 공유가 방송 자료 소스로 연결되었습니다.');
+      } catch (err) {
+        logMsg('화면 공유 취소/오류: ' + err.message);
+      }
+    }
+
+    function handleSlideUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            slides.push({ img, src: ev.target.result, name: file.name });
+            if (currentSlideIdx === -1) currentSlideIdx = 0;
+            renderSlideStrip();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      logMsg(`자료 이미지 ${files.length}장을 불러왔습니다.`);
+    }
+
+    function renderSlideStrip() {
+      const strip = document.getElementById('slideStrip');
+      strip.innerHTML = slides.map((s, i) => `
+        <img src="${s.src}" class="slide-thumb ${i === currentSlideIdx ? 'active' : ''}" onclick="selectSlide(${i})" title="${s.name}" />
+      `).join('');
+      document.getElementById('slideCounter').textContent =
+        slides.length ? `슬라이드 ${currentSlideIdx + 1} / ${slides.length}` : '슬라이드 0 / 0';
+    }
+
+    function selectSlide(idx) {
+      currentSlideIdx = idx;
+      renderSlideStrip();
+    }
+    function prevSlide() {
+      if (!slides.length) return;
+      currentSlideIdx = (currentSlideIdx - 1 + slides.length) % slides.length;
+      renderSlideStrip();
+    }
+    function nextSlide() {
+      if (!slides.length) return;
+      currentSlideIdx = (currentSlideIdx + 1) % slides.length;
+      renderSlideStrip();
+    }
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Helper: draw image/video fitted (contain or cover)
+    function drawMediaFit(media, x, y, w, h, mode = 'cover') {
+      const mw = media.videoWidth || media.naturalWidth || 0;
+      const mh = media.videoHeight || media.naturalHeight || 0;
+      if (!mw || !mh) return;
+      const mRatio = mw / mh;
+      const bRatio = w / h;
+      let dw, dh, dx, dy;
+      if (mode === 'cover') {
+        if (mRatio > bRatio) { dh = h; dw = h * mRatio; }
+        else { dw = w; dh = w / mRatio; }
+      } else {
+        if (mRatio > bRatio) { dw = w; dh = w / mRatio; }
+        else { dh = h; dw = h * mRatio; }
+      }
+      dx = x + (w - dw) / 2;
+      dy = y + (h - dh) / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.drawImage(media, dx, dy, dw, dh);
+      ctx.restore();
+    }
+
+    function drawSlideArea(x, y, w, h) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(x, y, w, h);
+      if (screenStream && screenVideo.readyState >= 2) {
+        drawMediaFit(screenVideo, x, y, w, h, 'contain');
+      } else if (currentSlideIdx >= 0 && slides[currentSlideIdx]) {
+        drawMediaFit(slides[currentSlideIdx].img, x, y, w, h, 'contain');
+      } else {
+        ctx.fillStyle = '#181B20';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 34px Pretendard, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('김창익의 머니토크 LIVE 스튜디오', x + w / 2, y + h / 2 - 12);
+        ctx.fillStyle = '#9CA3AF';
+        ctx.font = '500 20px Pretendard, sans-serif';
+        ctx.fillText('발표 자료(PPT/웹툰)를 올리거나 화면공유를 눌러주세요', x + w / 2, y + h / 2 + 28);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function drawCamArea(x, y, w, h, rounded = false) {
+      ctx.save();
+      if (rounded) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 18);
+        ctx.clip();
+      }
+      if (camStream && camVideo.readyState >= 2) {
+        drawMediaFit(camVideo, x, y, w, h, 'cover');
+      } else {
+        ctx.fillStyle = '#1F242D';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#9CA3AF';
+        ctx.font = '700 20px Pretendard, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('카메라 꺼짐', x + w / 2, y + h / 2 + 6);
+        ctx.textAlign = 'left';
+      }
+      ctx.restore();
+      if (rounded) {
+        ctx.strokeStyle = '#FF5500';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 18);
+        ctx.stroke();
+      }
+    }
+
+    function renderBroadcastFrame() {
+      ctx.fillStyle = '#111315';
+      ctx.fillRect(0, 0, 1280, 720);
+
+      if (currentLayout === 'cam') {
+        drawCamArea(0, 0, 1280, 720, false);
+      } else if (currentLayout === 'slide') {
+        drawSlideArea(0, 0, 1280, 720);
+      } else if (currentLayout === 'split') {
+        drawSlideArea(0, 0, 840, 720);
+        drawCamArea(840, 0, 440, 720, false);
+        ctx.fillStyle = '#FF5500';
+        ctx.fillRect(838, 0, 4, 720);
+      } else {
+        // pip
+        drawSlideArea(0, 0, 1280, 720);
+        drawCamArea(940, 405, 310, 195, true);
+      }
+
+      // 상단 로고 & LIVE 배지
+      if (document.getElementById('showBrandChk').checked) {
+        ctx.fillStyle = isLive ? '#E11D48' : '#111315';
+        ctx.beginPath();
+        ctx.roundRect(28, 24, 102, 38, 8);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 18px Pretendard, sans-serif';
+        ctx.fillText(isLive ? '● LIVE' : 'STANDBY', 42, 49);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.beginPath();
+        ctx.roundRect(138, 24, 212, 38, 8);
+        ctx.fill();
+        ctx.fillStyle = '#111315';
+        ctx.font = '900 19px Pretendard, sans-serif';
+        ctx.fillText('김창익의 ', 154, 49);
+        ctx.fillStyle = '#FF5500';
+        ctx.fillText('머니토크', 238, 49);
+
+        ctx.fillStyle = 'rgba(17,19,21,0.72)';
+        ctx.beginPath();
+        ctx.roundRect(960, 24, 292, 34, 8);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 15px Pretendard, sans-serif';
+        ctx.fillText('김창익의 경제스토리디자인연구소', 980, 46);
+      }
+
+      // 주제 배너 (Lower-Third)
+      const showTicker = document.getElementById('showTickerChk').checked;
+      const bannerY = showTicker ? 574 : 614;
+      if (document.getElementById('showBannerChk').checked) {
+        const title = document.getElementById('bannerTitleInput').value.trim();
+        const sub = document.getElementById('bannerSubInput').value.trim();
+        if (title) {
+          ctx.fillStyle = 'rgba(17, 19, 21, 0.88)';
+          ctx.beginPath();
+          ctx.roundRect(28, bannerY, 860, 86, 12);
+          ctx.fill();
+          ctx.fillStyle = '#FF5500';
+          ctx.fillRect(28, bannerY, 8, 86);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '900 26px Pretendard, sans-serif';
+          ctx.fillText(title, 52, bannerY + 38);
+          ctx.fillStyle = '#D1D5DB';
+          ctx.font = '600 17px Pretendard, sans-serif';
+          ctx.fillText(sub, 52, bannerY + 68);
+        }
+      }
+
+      // 하단 흐르는 속보 자막
+      if (showTicker) {
+        const ticker = document.getElementById('tickerTextInput').value.trim();
+        ctx.fillStyle = '#111315';
+        ctx.fillRect(0, 672, 1280, 48);
+        ctx.fillStyle = '#FF5500';
+        ctx.fillRect(0, 672, 130, 48);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 18px Pretendard, sans-serif';
+        ctx.fillText('머니토크', 28, 703);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(136, 672, 1144, 48);
+        ctx.clip();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 20px Pretendard, sans-serif';
+        const textWidth = ctx.measureText(ticker).width;
+        tickerX -= 2.2;
+        if (tickerX < 136 - textWidth) tickerX = 1280;
+        ctx.fillText(ticker, tickerX, 703);
+        ctx.restore();
+      }
+
+      // Audio meter update
+      if (analyser) {
+        const arr = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(arr);
+        const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+        const pct = Math.min(100, Math.round((avg / 128) * 100));
+        document.getElementById('audioMeter').style.width = `${isMuted ? 0 : pct}%`;
+      }
+
+      requestAnimationFrame(renderBroadcastFrame);
+    }
+    requestAnimationFrame(renderBroadcastFrame);
+
+    function getComposedStream() {
+      const videoStream = canvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (audioDest && audioDest.stream.getAudioTracks().length > 0) {
+        tracks.push(...audioDest.stream.getAudioTracks());
+      } else if (camStream && camStream.getAudioTracks().length > 0) {
+        tracks.push(...camStream.getAudioTracks());
+      }
+      return new MediaStream(tracks);
+    }
+
+    function pickMimeType() {
+      const candidates = [
+        'video/webm;codecs=h264,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+    }
+
+    function updateTimer() {
+      if (!liveStartTime) return;
+      const diff = Math.floor((Date.now() - liveStartTime) / 1000);
+      const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+      const s = String(diff % 60).padStart(2, '0');
+      document.getElementById('timerPill').textContent = `${h}:${m}:${s}`;
+    }
+
+    async function toggleYoutubeLive() {
+      const btn = document.getElementById('liveStartBtn');
+      const pill = document.getElementById('livePill');
+      const statusTxt = document.getElementById('liveStatusText');
+
+      if (isLive) {
+        try {
+          if (liveRecorder && liveRecorder.state !== 'inactive') liveRecorder.stop();
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'stop' }));
+            ws.close();
+          }
+        } catch (_) {}
+        isLive = false;
+        clearInterval(timerInterval);
+        liveStartTime = null;
+        btn.textContent = '🔴 유튜브 생방송 시작';
+        pill.classList.remove('on-air');
+        statusTxt.textContent = '대기중';
+        logMsg('유튜브 생방송을 종료했습니다.');
+        return;
+      }
+
+      const streamKey = document.getElementById('streamKeyInput').value.trim();
+      const rtmpUrl = document.getElementById('rtmpUrlInput').value.trim();
+      const wsUrl = document.getElementById('wsUrlInput').value.trim();
+
+      if (!streamKey) {
+        alert('유튜브 스튜디오에서 복사한 스트림 키를 입력해 주세요.');
+        return;
+      }
+      localStorage.setItem('moneytalk_yt_key', streamKey);
+
+      if (!camStream) {
+        await toggleCamera();
+      }
+      await ensureAudioMixer();
+
+      logMsg(`중계 서버(${wsUrl})에 연결 중...`);
+      try {
+        ws = new WebSocket(wsUrl);
+      } catch (e) {
+        logMsg('WebSocket 주소 오류: ' + e.message);
+        return;
+      }
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ type: 'start', streamKey, rtmpUrl }));
+        const composed = getComposedStream();
+        const mimeType = pickMimeType();
+        liveRecorder = new MediaRecorder(composed, {
+          mimeType: mimeType || undefined,
+          videoBitsPerSecond: 2800000,
+          audioBitsPerSecond: 128000
+        });
+        liveRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0 && ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(ev.data);
+          }
+        };
+        liveRecorder.start(500);
+
+        isLive = true;
+        liveStartTime = Date.now();
+        timerInterval = setInterval(updateTimer, 1000);
+        btn.textContent = '⏹ 생방송 종료';
+        pill.classList.add('on-air');
+        statusTxt.textContent = 'ON AIR (유튜브 송출중)';
+        logMsg('🔴 유튜브 생방송 송출 시작! 유튜브 스튜디오 미리보기를 확인하세요.');
+      };
+
+      ws.onmessage = (ev) => {
+        try {
+          const d = JSON.parse(ev.data);
+          logMsg(`[서버] ${d.message}`);
+          if (d.status === 'error') {
+            toggleYoutubeLive();
+          }
+        } catch (_) {}
+      };
+
+      ws.onerror = () => {
+        logMsg('❌ 중계 서버에 연결할 수 없습니다. 서버가 실행 중인지 확인해 주세요.');
+      };
+
+      ws.onclose = () => {
+        if (isLive) {
+          isLive = false;
+          if (liveRecorder && liveRecorder.state !== 'inactive') liveRecorder.stop();
+          clearInterval(timerInterval);
+          btn.textContent = '🔴 유튜브 생방송 시작';
+          pill.classList.remove('on-air');
+          statusTxt.textContent = '대기중';
+          logMsg('중계 서버 연결이 종료되었습니다.');
+        }
+      };
+    }
+
+    async function toggleLocalRecord() {
+      const btn = document.getElementById('recStartBtn');
+      const pill = document.getElementById('recPill');
+      const txt = document.getElementById('recStatusText');
+
+      if (isRecording) {
+        localRecorder.stop();
+        isRecording = false;
+        btn.textContent = '⏺️ 로컬 녹화 시작';
+        pill.classList.remove('rec-on');
+        txt.textContent = '녹화 꺼짐';
+        return;
+      }
+
+      if (!camStream) {
+        await toggleCamera();
+      }
+      await ensureAudioMixer();
+
+      localChunks = [];
+      const composed = getComposedStream();
+      const mimeType = pickMimeType();
+      localRecorder = new MediaRecorder(composed, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: 3500000
+      });
+      localRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) localChunks.push(ev.data);
+      };
+      localRecorder.onstop = () => {
+        const blob = new Blob(localChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+        a.href = url;
+        a.download = `김창익의머니토크_${ts}.webm`;
+        a.click();
+        logMsg('💾 녹화 영상 파일(.webm)을 저장했습니다.');
+      };
+      localRecorder.start(1000);
+      isRecording = true;
+      btn.textContent = '⏹ 녹화 종료·저장';
+      pill.classList.add('rec-on');
+      txt.textContent = '● 녹화 중';
+      logMsg('⏺️ 로컬 HD 녹화를 시작했습니다.');
+    }
+
+    function syncPrompter() {
+      document.getElementById('prompterView').textContent = document.getElementById('prompterEdit').value;
+    }
+    function togglePrompterScroll() {
+      const btn = document.getElementById('scrollBtn');
+      const view = document.getElementById('prompterView');
+      if (prompterTimer) {
+        clearInterval(prompterTimer);
+        prompterTimer = null;
+        btn.textContent = '▶ 자동 스크롤';
+      } else {
+        prompterTimer = setInterval(() => { view.scrollTop += 1; }, 45);
+        btn.textContent = '⏸ 일시정지';
+      }
+    }
+    function resetPrompter() {
+      document.getElementById('prompterView').scrollTop = 0;
+    }
+  </script>
+</body>
+</html>

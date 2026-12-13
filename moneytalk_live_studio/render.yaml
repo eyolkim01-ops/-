@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: moneytalk-live-studio
+    runtime: docker
+    plan: starter
+    autoDeploy: true
